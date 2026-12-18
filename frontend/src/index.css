@@ -128,6 +128,31 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
+
+  /* Tailwind v4 resets buttons to the default cursor: give every clickable control a pointer. */
+  button,
+  a[href],
+  summary,
+  select,
+  label[for],
+  label:has(> button, > input[type="checkbox"], > input[type="radio"]),
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  [role="option"],
+  [role="menuitem"],
+  [role="combobox"],
+  [role="slider"] {
+    cursor: pointer;
+  }
+  :is(button, [role="button"], [role="tab"], [role="switch"], [role="option"], [role="combobox"], select, input):disabled,
+  [aria-disabled="true"],
+  [data-disabled] {
+    cursor: not-allowed;
+  }
   ::-webkit-scrollbar {
     width: 12px;
     height: 12px;
