@@ -2,19 +2,21 @@
   "name": "memelend",
   "version": "0.1.0",
   "private": true,
-  "description": "MemeLend UI mockup - npm workspaces monorepo (frontend + backend)",
+  "description": "MemeLend UI mockup - yarn workspaces monorepo (frontend + backend)",
   "workspaces": [
     "frontend",
     "backend"
   ],
   "scripts": {
-    "dev": "concurrently -n frontend,backend -c yellow,green \"npm run dev -w frontend\" \"npm run dev -w backend\"",
-    "dev:frontend": "npm run dev -w frontend",
-    "dev:backend": "npm run dev -w backend",
-    "build": "npm run build -w frontend && npm run build -w backend",
-    "start:backend": "npm run start -w backend",
-    "preview": "npm run preview -w frontend",
-    "test": "npm run test -w frontend"
+    "dev": "concurrently -n frontend,backend -c yellow,green \"yarn workspace frontend dev\" \"yarn workspace backend dev\"",
+    "start": "yarn dev",
+    "dev:frontend": "yarn workspace frontend dev",
+    "dev:backend": "yarn workspace backend dev",
+    "build": "yarn workspace frontend build && yarn workspace backend build",
+    "start:backend": "yarn workspace backend start",
+    "preview": "yarn workspace frontend preview",
+    "test": "yarn workspace frontend test",
+    "lint": "yarn workspace frontend lint"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
@@ -24,5 +26,6 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/miltonaddai/memelend.git"
-  }
+  },
+  "packageManager": "yarn@1.22.22"
 }

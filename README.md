@@ -7,7 +7,7 @@ Collateral from Solana and Base is also accepted.
 
 ```
 memelend/
-├── package.json          # npm workspaces root
+├── package.json          # yarn workspaces root
 ├── frontend/             # Vite + React + TypeScript + Tailwind CSS v4 + shadcn/ui + react-router
 │   ├── components.json   # shadcn/ui config
 │   └── src/
@@ -22,12 +22,12 @@ memelend/
 ## Getting started
 
 ```bash
-npm install
-npm run dev        # frontend http://localhost:5173 + backend http://localhost:4003
-npm run build      # builds frontend (tsc + vite) and backend (tsc)
+yarn install
+yarn dev           # frontend http://localhost:5173 + backend http://localhost:4003
+yarn build         # builds frontend (tsc + vite) and backend (tsc)
 ```
 
-Run separately: `npm run dev:frontend` or `npm run dev:backend`.
+Run separately: `yarn dev:frontend` or `yarn dev:backend`.
 
 ## Pages
 
@@ -88,8 +88,8 @@ hex colours and both themes work automatically.
 ## Tests
 
 ```bash
-npm test                         # all tests (Vitest)
-npm run test:watch -w frontend   # watch mode
+yarn test                        # all tests (Vitest)
+yarn workspace frontend test:watch # watch mode
 ```
 
 | File | Covers |
@@ -102,7 +102,7 @@ npm run test:watch -w frontend   # watch mode
 
 ## Contributing
 
-Issues and pull requests are welcome. Run `npm run build` (typecheck + build), `npm test` and `npm run lint -w frontend` before opening a PR.
+Issues and pull requests are welcome. Run `yarn build` (typecheck + build), `yarn test` and `yarn lint` before opening a PR.
 
 ## License
 
