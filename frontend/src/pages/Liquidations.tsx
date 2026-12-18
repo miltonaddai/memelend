@@ -68,7 +68,7 @@ export default function Liquidations() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 px-6 pt-5 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 px-4 sm:px-6 pt-5 xl:grid-cols-5">
         <StatTile label="Block" value={block.toLocaleString()} tone="ink" hint={<span className="flex items-center gap-1"><span className={cn("inline-block size-2 rounded-full bg-lime", live && "animate-blink")} /> {live ? "Streaming" : "Paused"}</span>} />
         <StatTile label="Liquidations (feed)" value={feed.length} hint="Latest events" />
         <StatTile label="Seized collateral" value={compact(vol, "$")} tone="red" hint="In current feed" />
@@ -76,7 +76,7 @@ export default function Liquidations() {
         <StatTile label="Active bots" value={48} tone="yellow" hint="Avg. sweep 420ms" />
       </div>
 
-      <div className="grid grid-cols-1 gap-5 px-6 py-5 2xl:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-5 px-4 sm:px-6 py-5 2xl:grid-cols-[1fr_340px]">
         <div className="min-w-0 overflow-hidden rounded-md border-[3px] border-black bg-white shadow-[4px_4px_0_0_var(--shadow)]">
           <div className="flex items-center justify-between border-b-[3px] border-black bg-red px-4 py-2.5 text-white">
             <div className="flex items-center gap-2 font-display uppercase"><Zap className="size-5" strokeWidth={3} /> Live liquidation feed</div>
@@ -113,7 +113,7 @@ export default function Liquidations() {
 
         <div className="flex flex-col gap-5">
           <Card>
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between">
               <CardTitle className="text-base">Watchlist · at risk</CardTitle>
               <Badge variant="orange">HF &lt; 1.30</Badge>
             </CardHeader>

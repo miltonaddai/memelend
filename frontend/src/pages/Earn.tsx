@@ -52,14 +52,14 @@ export default function Earn() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 px-6 pt-5 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 px-4 sm:px-6 pt-5 xl:grid-cols-4">
         <StatTile label="Pool TVL" value={compact(totalTvl, "$")} tone="yellow" hint={`${pools.length} isolated USDC pools`} />
         <StatTile label="Your deposits" value={usd(lent)} hint={`${myLending.length} pools`} />
         <StatTile label="Interest earned" value={usd(earned)} tone="lime" hint="Since first deposit" />
         <StatTile label="Avg. supply APY" value={`${(pools.reduce((s, p) => s + p.supplyApy * p.tvlUsd, 0) / totalTvl).toFixed(1)}%`} hint="TVL-weighted, variable" />
       </div>
 
-      <div className="grid grid-cols-1 gap-5 px-6 py-5 md:grid-cols-2 2xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 px-4 sm:px-6 py-5 md:grid-cols-2 2xl:grid-cols-4">
         {visible.map((p) => {
           const s = tierStyle[p.tier]
           return (
@@ -75,7 +75,7 @@ export default function Earn() {
                 <div className="flex items-end justify-between">
                   <div>
                     <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Supply APY</div>
-                    <div className="font-display text-4xl">{p.supplyApy.toFixed(1)}%</div>
+                    <div className="font-display text-3xl sm:text-4xl">{p.supplyApy.toFixed(1)}%</div>
                   </div>
                   <div className="w-28 text-right">
                     <Sparkline data={p.apyHistory} />
@@ -117,7 +117,7 @@ export default function Earn() {
         })}
       </div>
 
-      <div className="px-6 pb-6">
+      <div className="px-4 sm:px-6 pb-6">
         <Card>
           <CardHeader><CardTitle className="text-base">Your lending</CardTitle></CardHeader>
           <CardContent>

@@ -242,7 +242,7 @@ export default function WalletTest() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-5 px-6 py-5 xl:grid-cols-[380px_1fr]">
+      <div className="grid grid-cols-1 gap-5 px-4 sm:px-6 py-5 xl:grid-cols-[380px_1fr]">
         <div className="flex flex-col gap-5">
           {w.testMode ? (
             <TestModeBanner />
@@ -336,9 +336,9 @@ export default function WalletTest() {
 
         <div className="flex flex-col gap-5">
           <Card className="bg-yellow">
-            <CardContent className="flex flex-wrap items-center gap-4">
-              <div className="min-w-0 flex-1">
-                <div className="font-display text-2xl uppercase">{wallet?.name ?? "No wallet selected"}</div>
+            <CardContent className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+                <div className="font-display text-xl uppercase break-words sm:text-2xl">{wallet?.name ?? "No wallet selected"}</div>
                 <div className="text-xs font-bold">
                   on {cfg.label} {cfg.network}
                   {wallet?.simulated && ` · scenario: ${SCENARIOS.find((s) => s.id === w.scenario)?.label}`}
@@ -364,7 +364,7 @@ export default function WalletTest() {
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-row flex-wrap gap-2 items-center justify-between">
               <CardTitle className="text-base">Checks</CardTitle>
               {summary.done && (
                 <div className="flex gap-1.5">
@@ -400,7 +400,7 @@ export default function WalletTest() {
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-row flex-wrap gap-2 items-center justify-between">
               <CardTitle className="text-base">Log</CardTitle>
               <Button variant="ghost" size="sm" onClick={() => setLog([])}>Clear</Button>
             </CardHeader>

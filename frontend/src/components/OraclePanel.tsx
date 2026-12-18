@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { Radio } from "lucide-react"
 
@@ -20,7 +21,7 @@ export function OraclePanel({ limit = 8, className }: { limit?: number; classNam
 
   return (
     <Card className={cn("gap-3 py-4", className)}>
-      <CardHeader className="flex-row items-center justify-between px-4">
+      <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between px-4">
         <CardTitle className="flex items-center gap-2 text-base">
           <Radio className="size-4" strokeWidth={3} /> Oracle prices
         </CardTitle>
@@ -43,7 +44,7 @@ export function OraclePanel({ limit = 8, className }: { limit?: number; classNam
             return (
               <li key={m.symbol} className="flex items-center justify-between gap-2 py-1.5 text-sm">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold">{m.symbol}</span>
+                  <Link to={`/markets/${m.symbol}`} className="font-bold hover:underline">{m.symbol}</Link>
                   <ChainBadge chain={m.chain} className="px-1 text-[9px]" />
                 </div>
                 <div key={p.tick} className="flex animate-flash items-center gap-1 rounded-sm px-1 font-bold tabular-nums">

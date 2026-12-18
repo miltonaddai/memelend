@@ -7,6 +7,7 @@ import Earn from "@/pages/Earn"
 import Liquidations from "@/pages/Liquidations"
 import Stats from "@/pages/Stats"
 import WalletTest from "@/pages/WalletTest"
+import Token from "@/pages/Token"
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route index element={<Navigate to="/markets" replace />} />
         <Route path="/markets" element={<Markets />} />
+        <Route path="/markets/:symbol" element={<Token />} />
         <Route path="/borrow" element={<Borrow />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/earn" element={<Earn />} />

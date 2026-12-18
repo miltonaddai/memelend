@@ -99,15 +99,15 @@ export default function Dashboard() {
       />
 
       {live ? (
-        <div className="mx-6 mt-5 flex flex-wrap items-center gap-3 rounded-md border-[3px] border-black bg-orange p-3 shadow-[4px_4px_0_0_var(--shadow)]">
+        <div className="mx-4 sm:mx-6 mt-5 flex flex-wrap items-center gap-3 rounded-md border-[3px] border-black bg-orange p-3 shadow-[4px_4px_0_0_var(--shadow)]">
           <FlaskConical className="size-6" strokeWidth={2.5} />
           <span className="font-bold uppercase">Test mode · live simulated portfolio</span>
-          <span className="text-sm font-semibold">
+          <span className="min-w-0 text-sm font-semibold break-words">
             {pf.holdings.map((h) => `${h.walletName} on ${CHAINS[h.chain].label} (${shortAddress(h.address)})`).join(" · ")}
           </span>
         </div>
       ) : (
-        <div className="mx-6 mt-5 flex flex-wrap items-center gap-3 rounded-md border-[3px] border-dashed border-black bg-white p-3">
+        <div className="mx-4 sm:mx-6 mt-5 flex flex-wrap items-center gap-3 rounded-md border-[3px] border-dashed border-black bg-white p-3">
           <Wallet className="size-5" strokeWidth={2.5} />
           <span className="text-sm font-bold">Demo data.</span>
           <span className="text-sm font-semibold text-muted-foreground">
@@ -120,7 +120,7 @@ export default function Dashboard() {
       )}
 
       {atRiskCount > 0 && (
-        <div className="mx-6 mt-5 flex flex-wrap items-center gap-3 rounded-md border-[3px] border-black bg-orange p-3 shadow-[4px_4px_0_0_var(--shadow)]">
+        <div className="mx-4 sm:mx-6 mt-5 flex flex-wrap items-center gap-3 rounded-md border-[3px] border-black bg-orange p-3 shadow-[4px_4px_0_0_var(--shadow)]">
           <AlertTriangle className="size-6" strokeWidth={2.5} />
           <span className="font-bold uppercase">{atRiskCount} position{atRiskCount > 1 ? "s" : ""} below health 1.30</span>
           <span className="text-sm font-semibold">Repay or add collateral to avoid a liquidation sweep.</span>
@@ -128,14 +128,14 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4 px-6 pt-5 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 px-4 sm:px-6 pt-5 xl:grid-cols-4">
         <StatTile label="Collateral value" value={usd(collateral, 0)} tone="yellow" hint={`${positions.length} open positions`} />
         <StatTile label="Total debt" value={usd(debt, 0)} hint={debt > 0 ? `USDC · avg APR ${(positions.reduce((s, p) => s + p.apr * p.borrowedUsdc, 0) / debt).toFixed(1)}%` : "USDC"} />
         <StatTile label="Net worth (borrow)" value={usd(collateral - debt, 0)} tone="lime" hint={live ? `+ ${usd(pf.walletUsd, 0)} in wallets` : `+ ${usd(lent, 0)} lent`} />
         <StatTile label="Positions at risk" value={atRiskCount} tone={atRiskCount ? "orange" : "white"} hint="Health factor < 1.30" />
       </div>
 
-      <div className="grid grid-cols-1 gap-5 px-6 py-5 xl:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-5 px-4 sm:px-6 py-5 xl:grid-cols-[1fr_320px]">
         <div className="min-w-0">
           <Tabs defaultValue="positions">
             <TabsList>
@@ -158,12 +158,12 @@ export default function Dashboard() {
                   const tone = healthTone(p.healthFactor)
                   return (
                     <Card key={p.id} className={cn("gap-3", p.healthFactor < 1.05 && "bg-red/10")}>
-                      <CardHeader className="flex-row items-center justify-between">
-                        <div className="flex items-center gap-3">
+                      <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between">
+                        <div className="flex min-w-0 items-center gap-3">
                           <TokenIcon symbol={p.collateralSymbol} color={m.color} />
-                          <div>
-                            <CardTitle className="text-lg">{p.collateralSymbol} / USDC</CardTitle>
-                            <div className="mt-1 flex items-center gap-2 text-xs font-bold text-muted-foreground">
+                          <div className="min-w-0">
+                            <CardTitle className="text-lg"><Link to={`/markets/${p.collateralSymbol}`} className="hover:underline">{p.collateralSymbol} / USDC</Link></CardTitle>
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-muted-foreground">
                               {p.id} · opened {p.openedAt} <ChainBadge chain={p.collateralChain} />
                               {live && <Badge variant="orange" className="text-[9px]">Sim</Badge>}
                             </div>
@@ -172,7 +172,7 @@ export default function Dashboard() {
                         <Badge variant={tone.variant}>HF {p.healthFactor.toFixed(2)} · {tone.label}</Badge>
                       </CardHeader>
                       <CardContent className="space-y-3">
-                        <div className="grid grid-cols-4 gap-2 text-sm">
+                        <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
                           {[
                             ["Collateral", `${compact(p.collateralAmount)} `, usd(p.collateralUsd, 0)],
                             ["Debt", `${usd(p.borrowedUsdc, 0)}`, "USDC"],

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { ArrowDownUp, Info, Search, ShieldCheck } from "lucide-react"
 
 import { compact, price as fmtPrice, cn } from "@/lib/utils"
@@ -11,7 +11,7 @@ import { Progress } from "@/components/ui/progress"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { markets, type Chain } from "@/data/markets"
+import { markets, type Chain, type Market } from "@/data/markets"
 import { protocolStats } from "@/data/stats"
 import { ChainBadge, PageHeader, ScoreBar, StatTile, TierBadge, TokenIcon } from "@/components/shared"
 import { TradeDialog } from "@/components/wallet/TradeDialog"
@@ -22,6 +22,12 @@ type ChainFilter = "All" | Chain
 
 export default function Markets() {
   const [chain, setChain] = useState<ChainFilter>("All")
+  const navigate = useNavigate()
+  /** Rows and cards open the token page, unless the click was on a button or link inside them. */
+  const openFromRow = (e: React.MouseEvent, symbol: string) => {
+    if ((e.target as HTMLElement).closest("button, a, [role=dialog]")) return
+    navigate(`/markets/${symbol}`)
+  }
   const [trade, setTrade] = useState<string | null>(null)
   const [q, setQ] = useState("")
   const [sort, setSort] = useState<SortKey>("totalDepositedUsd")
@@ -52,18 +58,18 @@ export default function Markets() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 px-6 pt-5 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 px-4 sm:px-6 pt-5 xl:grid-cols-4">
         <StatTile label="Total deposits" value={compact(totalDeposits, "$")} tone="yellow" hint={`${markets.filter((m) => m.ltv > 0).length} eligible markets`} />
         <StatTile label="Total borrowed" value={compact(protocolStats.totalBorrowedUsd, "$")} hint="USDC outstanding" />
         <StatTile label="Protocol TVL" value={compact(protocolStats.tvlUsd, "$")} tone="lime" hint={`${Math.round((protocolStats.tvlUsd / protocolStats.tvlTargetUsd) * 100)}% of $500M target`} />
         <StatTile label="Borrowers" value={protocolStats.borrowers.toLocaleString()} hint="of 1,000,000 target" />
       </div>
 
-      <div className="grid flex-1 grid-cols-1 gap-5 px-6 py-5 2xl:grid-cols-[1fr_280px]">
+      <div className="grid flex-1 grid-cols-1 gap-5 px-4 sm:px-6 py-5 2xl:grid-cols-[1fr_280px]">
         <div className="flex min-w-0 flex-col gap-4">
           {/* Filters */}
           <div className="flex flex-wrap items-center gap-3">
-            <Tabs value={chain} onValueChange={(v) => setChain(v as ChainFilter)}>
+            <Tabs value={chain} onValueChange={(v) => setChain(v as ChainFilter)} className="max-w-full">
               <TabsList>
                 {(["All", "Robinhood", "Solana", "Base"] as ChainFilter[]).map((c) => (
                   <TabsTrigger key={c} value={c}>
@@ -72,11 +78,11 @@ export default function Markets() {
                 ))}
               </TabsList>
             </Tabs>
-            <div className="relative">
+            <div className="relative w-full sm:w-auto">
               <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2" strokeWidth={3} />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter tokens" className="h-10 w-56 pl-9" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter tokens" className="h-10 w-full pl-9 sm:w-56" />
             </div>
-            <div className="ml-auto flex items-center gap-2">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
               <span className="flex items-center gap-1 text-xs font-bold uppercase">
                 <ArrowDownUp className="size-3.5" strokeWidth={3} /> Sort
               </span>
@@ -95,8 +101,15 @@ export default function Markets() {
             </div>
           </div>
 
+          {/* Markets: cards on phones */}
+          <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
+            {rows.map((m) => (
+              <MarketCard key={m.symbol} m={m} onBuy={() => setTrade(m.symbol)} onOpen={(e) => openFromRow(e, m.symbol)} />
+            ))}
+          </div>
+
           {/* Markets table */}
-          <div className="overflow-hidden rounded-md border-[3px] border-black bg-white shadow-[4px_4px_0_0_var(--shadow)]">
+          <div className="hidden overflow-hidden rounded-md xl:block border-[3px] border-black bg-white shadow-[4px_4px_0_0_var(--shadow)]">
             <Table className="text-[13px] [&_td]:px-2 [&_th]:px-2">
               <TableHeader>
                 <TableRow className="hover:bg-black">
@@ -116,18 +129,18 @@ export default function Markets() {
                 {rows.map((m) => {
                   const ineligible = m.ltv === 0
                   return (
-                    <TableRow key={m.symbol} className={cn(ineligible && "bg-secondary/70 text-muted-foreground")}>
+                    <TableRow key={m.symbol} onClick={(e) => openFromRow(e, m.symbol)} className={cn("cursor-pointer", ineligible && "bg-secondary/70 text-muted-foreground")}>
                       <TableCell>
-                        <div className="flex items-center gap-2">
+                        <Link to={`/markets/${m.symbol}`} className="group flex items-center gap-2" aria-label={`${m.symbol} details`}>
                           <TokenIcon symbol={m.symbol} color={m.color} />
                           <div>
                             <div className="flex items-center gap-2 font-bold text-black">
                               {m.symbol}
                               <ChainBadge chain={m.chain} />
                             </div>
-                            <div className="text-xs text-muted-foreground">{m.name}</div>
+                            <div className="text-xs text-muted-foreground group-hover:underline">{m.name}</div>
                           </div>
-                        </div>
+                        </Link>
                       </TableCell>
                       <TableCell className="tabular-nums">
                         <div>{fmtPrice(m.price)}</div>
@@ -171,27 +184,7 @@ export default function Markets() {
                       </TableCell>
                       <TableCell className="tabular-nums">{m.borrowApr ? `${m.borrowApr.toFixed(1)}%` : "—"}</TableCell>
                       <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                        <Button size="sm" variant="lime" className="px-2" onClick={() => setTrade(m.symbol)}>
-                          Buy
-                        </Button>
-                        {ineligible ? (
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <span>
-                                <Button size="sm" variant="outline" disabled className="px-2">
-                                  Locked
-                                </Button>
-                              </span>
-                            </TooltipTrigger>
-                            <TooltipContent>Liquidity under $1M: not accepted as collateral</TooltipContent>
-                          </Tooltip>
-                        ) : (
-                          <Button size="sm" asChild className="px-2">
-                            <Link to={`/borrow?asset=${m.symbol}`}>Deposit</Link>
-                          </Button>
-                        )}
-                        </div>
+                        <MarketActions m={m} onBuy={() => setTrade(m.symbol)} />
                       </TableCell>
                     </TableRow>
                   )
@@ -230,6 +223,86 @@ export default function Markets() {
         <OraclePanel limit={10} className="self-start 2xl:sticky 2xl:top-0" />
       </div>
       <TradeDialog symbol={trade} onClose={() => setTrade(null)} />
+    </div>
+  )
+}
+
+function MarketActions({ m, onBuy, className }: { m: Market; onBuy: () => void; className?: string }) {
+  const ineligible = m.ltv === 0
+  return (
+    <div className={cn("flex items-center justify-end gap-1.5", className)}>
+      <Button size="sm" variant="lime" className="px-2" onClick={onBuy}>
+        Buy
+      </Button>
+      {ineligible ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span>
+              <Button size="sm" variant="outline" disabled className="px-2">
+                Locked
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>Liquidity under $1M: not accepted as collateral</TooltipContent>
+        </Tooltip>
+      ) : (
+        <Button size="sm" asChild className="px-2">
+          <Link to={`/borrow?asset=${m.symbol}`}>Deposit</Link>
+        </Button>
+      )}
+    </div>
+  )
+}
+
+function MarketCard({ m, onBuy, onOpen }: { m: Market; onBuy: () => void; onOpen: (e: React.MouseEvent) => void }) {
+  const ineligible = m.ltv === 0
+  const stats: [string, string, boolean?][] = [
+    ["Liquidity", compact(m.liquidityUsd, "$"), m.liquidityUsd < 1_000_000],
+    ["Top-10", `${m.top10HoldersPct.toFixed(1)}%`],
+    ["7d vol", `${m.volatility7d}%`],
+    ["Deposited", compact(m.totalDepositedUsd, "$")],
+    ["Borrow APR", m.borrowApr ? `${m.borrowApr.toFixed(1)}%` : "—"],
+    ["Max LTV", ineligible ? "—" : `${m.ltv}%`],
+  ]
+  return (
+    <div onClick={onOpen} className={cn("cursor-pointer rounded-md border-[3px] border-black bg-white p-3 shadow-[4px_4px_0_0_var(--shadow)] transition-transform hover:-translate-y-px", ineligible && "bg-secondary")}>
+      <div className="flex items-start justify-between gap-2">
+        <Link to={`/markets/${m.symbol}`} className="flex min-w-0 items-center gap-2" aria-label={`${m.symbol} details`}>
+          <TokenIcon symbol={m.symbol} color={m.color} />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 font-bold">
+              {m.symbol}
+              <ChainBadge chain={m.chain} />
+            </div>
+            <div className="truncate text-xs text-muted-foreground">{m.name}</div>
+          </div>
+        </Link>
+        <div className="text-right tabular-nums">
+          <div className="text-sm font-bold">{fmtPrice(m.price)}</div>
+          <div
+            className={cn("text-xs font-bold", m.change24h >= 0 ? "text-lime" : "text-red")}
+            style={m.change24h >= 0 ? { WebkitTextStroke: "0.4px #000" } : undefined}
+          >
+            {m.change24h >= 0 ? "+" : ""}
+            {m.change24h.toFixed(1)}%
+          </div>
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-1.5 text-xs">
+        {stats.map(([k, v, bad]) => (
+          <div key={k} className="rounded-sm border-2 border-black bg-secondary px-1.5 py-1">
+            <div className="text-[9px] font-bold uppercase text-muted-foreground">{k}</div>
+            <div className={cn("font-bold tabular-nums", bad && "text-red")}>{v}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <ScoreBar score={m.riskScore} />
+          {ineligible ? <Badge variant="destructive">Not eligible</Badge> : <TierBadge tier={m.tier} />}
+        </div>
+        <MarketActions m={m} onBuy={onBuy} />
+      </div>
     </div>
   )
 }

@@ -1,16 +1,17 @@
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
+import { spriteFor, spriteRuns } from "@/lib/pixelArt"
 import { Badge } from "@/components/ui/badge"
 import type { Chain, RiskTier } from "@/data/markets"
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 border-b-[3px] border-black bg-paper px-6 py-5">
-      <div>
-        <h1 className="font-display text-4xl uppercase leading-none">{title}</h1>
+    <div className="flex flex-wrap items-end justify-between gap-3 border-b-[3px] border-black bg-paper px-4 py-4 sm:gap-4 sm:px-6 sm:py-5">
+      <div className="min-w-0">
+        <h1 className="font-display text-3xl uppercase leading-none break-words sm:text-4xl">{title}</h1>
         {subtitle && <p className="mt-2 max-w-3xl text-sm font-medium text-muted-foreground">{subtitle}</p>}
       </div>
-      {actions && <div className="flex items-center gap-3">{actions}</div>}
+      {actions && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3 [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div>}
     </div>
   )
 }
@@ -39,12 +40,12 @@ export function StatTile({
     ink: "bg-black text-white",
   }
   return (
-    <div className={cn("rounded-md border-[3px] border-black p-4 shadow-[4px_4px_0_0_var(--shadow)]", tones[tone], className)}>
+    <div className={cn("min-w-0 rounded-md border-[3px] border-black p-3 shadow-[4px_4px_0_0_var(--shadow)] sm:p-4", tones[tone], className)}>
       <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-widest opacity-80">
         {label}
         {icon}
       </div>
-      <div className="mt-2 font-display text-3xl leading-none">{value}</div>
+      <div className="mt-2 font-display text-xl leading-none break-words min-[400px]:text-2xl sm:text-3xl">{value}</div>
       {hint && <div className="mt-2 text-xs font-semibold opacity-80">{hint}</div>}
     </div>
   )
@@ -65,13 +66,21 @@ export function ChainBadge({ chain, className }: { chain: Chain; className?: str
 }
 
 export function TokenIcon({ symbol, color, size = "md" }: { symbol: string; color: string; size?: "sm" | "md" | "lg" }) {
-  const s = size === "lg" ? "size-12 text-sm" : size === "sm" ? "size-7 text-[9px]" : "size-9 text-[10px]"
+  const s = size === "lg" ? "size-12 p-[3px]" : size === "sm" ? "size-7 p-px" : "size-9 p-[2px]"
+  const sprite = spriteFor(symbol)
   return (
     <div
-      className={cn("flex shrink-0 items-center justify-center rounded-sm border-[3px] border-black font-display uppercase text-black", s)}
+      role="img"
+      aria-label={`${symbol} logo`}
+      title={`${symbol} · ${sprite.name}`}
+      className={cn("flex shrink-0 items-center justify-center rounded-sm border-[3px] border-black", s)}
       style={{ backgroundColor: themed(color) }}
     >
-      {symbol.slice(0, 3)}
+      <svg viewBox="0 0 12 12" shapeRendering="crispEdges" className="size-full" aria-hidden="true">
+        {spriteRuns(sprite).map((r) => (
+          <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} fill={r.fill} />
+        ))}
+      </svg>
     </div>
   )
 }

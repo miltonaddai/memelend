@@ -5,6 +5,7 @@ import { Progress } from "@/components/ui/progress"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { markets } from "@/data/markets"
 import { chainBreakdown, protocolStats, tvlHistory } from "@/data/stats"
+import { Link } from "react-router-dom"
 import { ChainBadge, PageHeader, ScoreBar, StatTile, TokenIcon, themed } from "@/components/shared"
 import { OraclePanel } from "@/components/OraclePanel"
 
@@ -16,15 +17,15 @@ function BarChart({ data }: { data: { month: string; tvl: number }[] }) {
       <div className="absolute right-0 left-0 border-t-[3px] border-dashed border-red" style={{ bottom: `${(protocolStats.tvlTargetUsd / 1e6 / max) * 100}%` }}>
         <span className="absolute -top-6 right-0 rounded-sm border-2 border-black bg-red px-1.5 text-[10px] font-bold text-white">$500M target</span>
       </div>
-      <div className="flex h-full items-end gap-3 border-b-[3px] border-l-[3px] border-black px-3">
+      <div className="flex h-full items-end gap-1 border-b-[3px] border-l-[3px] border-black px-1 sm:gap-3 sm:px-3">
         {data.map((d, i) => (
-          <div key={d.month} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-            <span className="text-[10px] font-bold">${d.tvl}M</span>
+          <div key={d.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+            <span className="text-[8px] font-bold sm:text-[10px]">${d.tvl}M</span>
             <div
-              className="w-full border-[3px] border-b-0 border-black shadow-[3px_0_0_0_var(--shadow)]"
+              className="w-full border-2 border-b-0 border-black shadow-[2px_0_0_0_var(--shadow)] sm:border-[3px] sm:shadow-[3px_0_0_0_var(--shadow)]"
               style={{ height: `${(d.tvl / max) * 100}%`, backgroundColor: i === data.length - 1 ? "#F97316" : "var(--yellow)" }}
             />
-            <span className="-mb-6 text-[11px] font-bold uppercase">{d.month}</span>
+            <span className="-mb-6 text-[9px] font-bold uppercase sm:text-[11px]">{d.month}</span>
           </div>
         ))}
       </div>
@@ -46,11 +47,11 @@ export default function Stats() {
         actions={<Badge variant="lime">All systems operational</Badge>}
       />
 
-      <div className="grid grid-cols-1 gap-5 px-6 pt-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 px-4 sm:px-6 pt-5 lg:grid-cols-2">
         <div className="rounded-md border-[3px] border-black bg-yellow p-5 shadow-[6px_6px_0_0_var(--shadow)]">
           <div className="text-xs font-bold uppercase tracking-widest">Total value locked</div>
           <div className="mt-1 flex items-end gap-3">
-            <span className="font-display text-5xl">{compact(s.tvlUsd, "$")}</span>
+            <span className="font-display text-4xl sm:text-5xl">{compact(s.tvlUsd, "$")}</span>
             <span className="mb-1 font-bold">/ {compact(s.tvlTargetUsd, "$")} target</span>
           </div>
           <div className="mt-4 h-6 w-full overflow-hidden rounded-sm border-[3px] border-black bg-white">
@@ -61,7 +62,7 @@ export default function Stats() {
         <div className="rounded-md border-[3px] border-black bg-lime p-5 shadow-[6px_6px_0_0_var(--shadow)]">
           <div className="text-xs font-bold uppercase tracking-widest">Borrowers</div>
           <div className="mt-1 flex items-end gap-3">
-            <span className="font-display text-5xl">{s.borrowers.toLocaleString()}</span>
+            <span className="font-display text-4xl sm:text-5xl">{s.borrowers.toLocaleString()}</span>
             <span className="mb-1 font-bold">/ {s.borrowersTarget.toLocaleString()} target</span>
           </div>
           <div className="mt-4 h-6 w-full overflow-hidden rounded-sm border-[3px] border-black bg-white">
@@ -71,7 +72,7 @@ export default function Stats() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 px-6 pt-5 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 px-4 sm:px-6 pt-5 xl:grid-cols-5">
         <StatTile label="Total borrowed" value={compact(s.totalBorrowedUsd, "$")} hint="USDC outstanding" />
         <StatTile label="Lenders" value={s.lenders.toLocaleString()} />
         <StatTile label="Markets" value={s.markets} hint={`${s.chains} chains`} />
@@ -79,9 +80,9 @@ export default function Stats() {
         <StatTile label="Bad debt" value={usd(s.badDebtUsd, 0)} hint="0.006% of TVL" />
       </div>
 
-      <div className="grid grid-cols-1 gap-5 px-6 py-5 xl:grid-cols-[1.4fr_1fr_300px]">
+      <div className="grid grid-cols-1 gap-5 px-4 sm:px-6 py-5 xl:grid-cols-[1.4fr_1fr_300px]">
         <Card>
-          <CardHeader className="flex-row items-center justify-between">
+          <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between">
             <CardTitle className="text-base">TVL growth (2026)</CardTitle>
             <Badge>Monthly</Badge>
           </CardHeader>
@@ -129,7 +130,7 @@ export default function Stats() {
         <OraclePanel limit={8} className="self-start" />
       </div>
 
-      <div className="px-6 pb-6">
+      <div className="px-4 sm:px-6 pb-6">
         <Card className="gap-3 py-4">
           <CardHeader><CardTitle className="text-base">Top markets by deposits</CardTitle></CardHeader>
           <CardContent className="px-0">
@@ -142,7 +143,7 @@ export default function Stats() {
                   <TableRow key={m.symbol}>
                     <TableCell className="font-display">{i + 1}</TableCell>
                     <TableCell>
-                      <span className="flex items-center gap-2"><TokenIcon symbol={m.symbol} color={m.color} size="sm" /><span className="font-bold">{m.symbol}</span><ChainBadge chain={m.chain} /></span>
+                      <Link to={`/markets/${m.symbol}`} className="flex items-center gap-2 hover:underline"><TokenIcon symbol={m.symbol} color={m.color} size="sm" /><span className="font-bold">{m.symbol}</span><ChainBadge chain={m.chain} /></Link>
                     </TableCell>
                     <TableCell>{compact(m.totalDepositedUsd, "$")}</TableCell>
                     <TableCell>{compact(m.totalBorrowedUsd, "$")}</TableCell>

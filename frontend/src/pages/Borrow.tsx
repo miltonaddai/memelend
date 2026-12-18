@@ -114,11 +114,11 @@ export default function Borrow() {
         actions={<Badge variant="ink">Step 1 of 2 · Configure</Badge>}
       />
 
-      <div className="grid grid-cols-1 gap-5 px-6 py-5 xl:grid-cols-[1.1fr_1fr_320px]">
+      <div className="grid grid-cols-1 gap-5 px-4 sm:px-6 py-5 xl:grid-cols-[1.1fr_1fr_320px]">
         {/* Left: inputs */}
         <div className="flex flex-col gap-5">
           <Card>
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between">
               <CardTitle>1 · Deposit collateral</CardTitle>
               <ChainBadge chain={m.chain} />
             </CardHeader>
@@ -170,7 +170,7 @@ export default function Borrow() {
                     )}
                   </div>
                 )}
-                <div className="mt-2 flex items-center justify-between text-sm font-semibold">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
                   <span>≈ {usd(calc.collateralUsd)}</span>
                   <div className="flex gap-1.5">
                     {[25, 50, 75, 100].map((p) => (
@@ -198,7 +198,7 @@ export default function Borrow() {
           </div>
 
           <Card>
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between">
               <CardTitle>2 · Borrow USDC</CardTitle>
               <Badge>Max LTV {m.ltv}%</Badge>
             </CardHeader>
@@ -241,7 +241,7 @@ export default function Borrow() {
         {/* Middle: health */}
         <div className="flex flex-col gap-5">
           <Card className="bg-paper">
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="flex-row flex-wrap gap-2 items-center justify-between">
               <CardTitle>Health factor</CardTitle>
               <Badge variant={tone.variant}>{tone.label}</Badge>
             </CardHeader>

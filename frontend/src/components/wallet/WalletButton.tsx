@@ -26,21 +26,24 @@ export function WalletButton() {
       )}
       <Button
         variant={anyWrong ? "destructive" : "ink"}
-        className="shadow-[3px_3px_0_0_var(--color-white)]"
+        className="px-3 shadow-[3px_3px_0_0_var(--color-white)] sm:px-4"
         onClick={() => w.openConnect(anyWrong ? connected.find((c) => w.isWrongNetwork(c)) : connected[0])}
       >
         {anyWrong ? <AlertTriangle strokeWidth={3} /> : <Wallet strokeWidth={3} />}
         {primary ? (
           <>
-            <span className="flex -space-x-1">
+            <span className="hidden -space-x-1 min-[400px]:flex">
               {connected.map((c) => (
                 <span key={c} className={cn("size-3 rounded-full border-2 border-white", chainDot[c])} />
               ))}
             </span>
-            {anyWrong ? "Wrong network" : shortAddress(primary.address)}
+            {anyWrong ? (<><span className="hidden sm:inline">Wrong network</span><span className="sm:hidden">Wrong net</span></>) : shortAddress(primary.address)}
           </>
         ) : (
-          "Connect wallet"
+          <>
+            <span className="hidden sm:inline">Connect wallet</span>
+            <span className="sm:hidden">Connect</span>
+          </>
         )}
       </Button>
     </div>
