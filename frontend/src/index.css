@@ -1,0 +1,226 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* MemeLend neo-brutalist theme */
+:root {
+  --radius: 4px;
+  --background: #fffdf5;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #facc15;
+  --primary-foreground: #0a0a0a;
+  --secondary: #f3efe0;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f3efe0;
+  --muted-foreground: #52524a;
+  --accent: #84cc16;
+  --accent-foreground: #0a0a0a;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #0a0a0a;
+  --input: #0a0a0a;
+  --ring: #0a0a0a;
+  --yellow: #facc15;
+  --lime: #84cc16;
+  --orange: #f97316;
+  --red: #ef4444;
+  --ink: #0a0a0a;
+  --paper: #fffdf5;
+  --shadow-x: 4px;
+  --shadow-y: 4px;
+  --scroll-track: #f3efe0;
+  --scroll-thumb: #0a0a0a;
+  /* Tailwind's black/white are used for lines and surfaces; dark mode remaps them. */
+  --color-black: #000;
+  --color-white: #fff;
+  /* Hard-shadow and accent-edge colours */
+  --shadow: #000;
+  --edge: #000;
+  color-scheme: light;
+}
+
+/* Dark mode: dark surfaces, cream lines and hard cream shadows. */
+.dark {
+  --background: #141311;
+  --foreground: #f2eddc;
+  --card: #1e1d1a;
+  --card-foreground: #f2eddc;
+  --popover: #1e1d1a;
+  --popover-foreground: #f2eddc;
+  --secondary: #2a2925;
+  --secondary-foreground: #f2eddc;
+  --muted: #2a2925;
+  --muted-foreground: #a8a391;
+  --border: #f2eddc;
+  --input: #f2eddc;
+  --ring: #f2eddc;
+  --ink: #f2eddc;
+  --paper: #1a1916;
+  --scroll-track: #1e1d1a;
+  --scroll-thumb: #f2eddc;
+  --color-black: #f2eddc;
+  --color-white: #1e1d1a;
+  --shadow: #f2eddc;
+  --edge: #f2eddc;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Black", "Space Grotesk", ui-sans-serif, sans-serif;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-yellow: var(--yellow);
+  --color-lime: var(--lime);
+  --color-orange: var(--orange);
+  --color-red: var(--red);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --shadow-brutal: 4px 4px 0 0 var(--shadow);
+  --shadow-brutal-sm: 3px 3px 0 0 var(--shadow);
+  --shadow-brutal-lg: 6px 6px 0 0 var(--shadow);
+  --shadow-brutal-xl: 8px 8px 0 0 var(--shadow);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scroll-track);
+    border-left: 3px solid var(--color-black);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+  }
+
+  /*
+   * Accent "islands": solid yellow/lime/orange/red/ink tiles keep the light palette in dark mode,
+   * so black text on yellow (and white on red/ink) stays readable. Utilities (e.g. text-white) still win.
+   */
+  .dark :is(.bg-yellow, .bg-lime, .bg-orange, .bg-red, .bg-black),
+  .dark :is([class~="hover:bg-yellow"], [class~="hover:bg-lime"], [class~="hover:bg-orange"]):hover,
+  .dark [data-state="active"][class~="data-[state=active]:bg-yellow"] {
+    --background: #fffdf5;
+    --foreground: #0a0a0a;
+    --card: #ffffff;
+    --card-foreground: #0a0a0a;
+    --popover: #ffffff;
+    --popover-foreground: #0a0a0a;
+    --secondary: #f3efe0;
+    --secondary-foreground: #0a0a0a;
+    --muted: #f3efe0;
+    --muted-foreground: #52524a;
+    --border: #0a0a0a;
+    --input: #0a0a0a;
+    --ring: #0a0a0a;
+    --ink: #0a0a0a;
+    --paper: #fffdf5;
+    --color-black: #000;
+    --color-white: #fff;
+    color: var(--foreground);
+  }
+  /* Top-level accent tiles keep a cream edge + shadow on the dark page; anything nested inside is light-context. */
+  .dark :is(.bg-yellow, .bg-lime, .bg-orange, .bg-red, .bg-black)[class*="border-black"] {
+    border-color: var(--edge) !important;
+  }
+  .dark :is(.bg-yellow, .bg-lime, .bg-orange, .bg-red, .bg-black) * {
+    --shadow: #000;
+    --edge: #000;
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+@utility brutal {
+  border: 3px solid var(--color-black);
+  box-shadow: 4px 4px 0 0 var(--shadow);
+}
+
+@utility brutal-press {
+  transition: transform 80ms ease, box-shadow 80ms ease;
+  &:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 0 var(--shadow);
+  }
+  &:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 0 var(--shadow);
+  }
+}
+
+@utility bg-dots {
+  background-image: radial-gradient(var(--color-black) 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+@utility bg-stripes {
+  background-image: repeating-linear-gradient(45deg, var(--color-black) 0 8px, #facc15 8px 16px);
+}
+
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@utility animate-ticker {
+  animation: ticker 40s linear infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@utility animate-blink {
+  animation: blink 2s steps(2, start) infinite;
+}
+
+@keyframes flash {
+  0% { background-color: #facc15; }
+  100% { background-color: transparent; }
+}
+@utility animate-flash {
+  animation: flash 700ms ease-out;
+}
