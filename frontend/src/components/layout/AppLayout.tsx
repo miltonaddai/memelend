@@ -11,6 +11,8 @@ import { chainDot } from "@/components/wallet/WalletBits"
 import { CHAINS, CHAIN_ORDER } from "@/lib/wallet/chains"
 import { useWallet } from "@/lib/wallet/WalletContext"
 import { useTheme } from "@/lib/theme"
+import { useSimPortfolio } from "@/lib/wallet/useSimPortfolio"
+import { usd } from "@/lib/utils"
 
 const nav = [
   { to: "/markets", label: "Markets", icon: Layers },
@@ -31,6 +33,7 @@ const ticker = [
 export function AppLayout() {
   const wallet = useWallet()
   const { resolved, toggle } = useTheme()
+  const pf = useSimPortfolio()
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background">
       {/* Top bar */}
@@ -98,14 +101,19 @@ export function AppLayout() {
 
           <div className="mt-auto p-3">
             <div className="rounded-md border-[3px] border-black bg-lime p-3 shadow-[4px_4px_0_0_var(--shadow)]">
-              <div className="text-[10px] font-bold uppercase tracking-widest">Your net worth</div>
-              <div className="font-display text-2xl">$128,714</div>
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest">
+                Your net worth
+                {pf.live ? <Badge variant="orange" className="text-[9px]">Sim</Badge> : <Badge variant="outline" className="text-[9px]">Demo</Badge>}
+              </div>
+              <div className="font-display text-2xl">{pf.live ? usd(pf.netWorth, 0) : "$128,714"}</div>
               <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] font-bold">
                 <div className="rounded-sm border-2 border-black bg-white px-2 py-1">
-                  <div className="text-[9px] uppercase">Supplied</div>$158,514
+                  <div className="text-[9px] uppercase">{pf.live ? "Collateral" : "Supplied"}</div>
+                  {pf.live ? usd(pf.collateralUsd, 0) : "$158,514"}
                 </div>
                 <div className="rounded-sm border-2 border-black bg-white px-2 py-1">
-                  <div className="text-[9px] uppercase">Borrowed</div>$29,550
+                  <div className="text-[9px] uppercase">Borrowed</div>
+                  {pf.live ? usd(pf.debt, 0) : "$29,550"}
                 </div>
               </div>
             </div>

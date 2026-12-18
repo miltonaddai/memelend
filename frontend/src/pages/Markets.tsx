@@ -14,6 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { markets, type Chain } from "@/data/markets"
 import { protocolStats } from "@/data/stats"
 import { ChainBadge, PageHeader, ScoreBar, StatTile, TierBadge, TokenIcon } from "@/components/shared"
+import { TradeDialog } from "@/components/wallet/TradeDialog"
 import { OraclePanel } from "@/components/OraclePanel"
 
 type SortKey = "totalDepositedUsd" | "riskScore" | "ltv" | "liquidityUsd"
@@ -21,6 +22,7 @@ type ChainFilter = "All" | Chain
 
 export default function Markets() {
   const [chain, setChain] = useState<ChainFilter>("All")
+  const [trade, setTrade] = useState<string | null>(null)
   const [q, setQ] = useState("")
   const [sort, setSort] = useState<SortKey>("totalDepositedUsd")
 
@@ -169,6 +171,10 @@ export default function Markets() {
                       </TableCell>
                       <TableCell className="tabular-nums">{m.borrowApr ? `${m.borrowApr.toFixed(1)}%` : "—"}</TableCell>
                       <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                        <Button size="sm" variant="lime" className="px-2" onClick={() => setTrade(m.symbol)}>
+                          Buy
+                        </Button>
                         {ineligible ? (
                           <Tooltip>
                             <TooltipTrigger asChild>
@@ -185,6 +191,7 @@ export default function Markets() {
                             <Link to={`/borrow?asset=${m.symbol}`}>Deposit</Link>
                           </Button>
                         )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   )
@@ -222,6 +229,7 @@ export default function Markets() {
 
         <OraclePanel limit={10} className="self-start 2xl:sticky 2xl:top-0" />
       </div>
+      <TradeDialog symbol={trade} onClose={() => setTrade(null)} />
     </div>
   )
 }

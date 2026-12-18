@@ -5,6 +5,7 @@ import { CHAINS, CHAIN_ORDER } from "./chains"
 import { walletRegistry } from "./registry"
 import { createSimulatedAdapters } from "./simulated"
 import { normalizeError } from "./evm"
+import { fund, type Funding } from "./ledger"
 
 const STORAGE_KEY = "memelend.wallet.v1"
 
@@ -41,7 +42,8 @@ interface WalletContextValue {
   status: Partial<Record<ChainId, ChainStatus>>
   isWrongNetwork(chain: ChainId): boolean
 
-  connect(chain: ChainId, walletId: string): Promise<Connection>
+  /** For simulated wallets, `funding` sets the account's starting balances (gas + tokens). */
+  connect(chain: ChainId, walletId: string, opts?: { funding?: Funding }): Promise<Connection>
   disconnect(chain: ChainId): Promise<void>
   switchNetwork(chain: ChainId): Promise<void>
   signMessage(chain: ChainId, message: string): Promise<string>
@@ -163,13 +165,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   /* ---------- actions ---------- */
   const connect = useCallback(
-    async (chain: ChainId, walletId: string) => {
+    async (chain: ChainId, walletId: string, opts?: { funding?: Funding }) => {
       const adapter = getAdapter(walletId)
       if (!adapter) throw new Error(`Unknown wallet ${walletId}`)
       if (adapter.family !== CHAINS[chain].family) throw new Error(`${adapter.name} can't connect to ${CHAINS[chain].label}`)
       patchStatus(chain, { connecting: walletId })
       try {
         const res = await adapter.connect(CHAINS[chain])
+        if (adapter.simulated && opts?.funding) fund(chain, res.address, opts.funding)
         const conn: Connection = {
           chain,
           walletId: adapter.id,

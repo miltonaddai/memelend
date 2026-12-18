@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/progress"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { markets } from "@/data/markets"
 import { chainBreakdown, protocolStats, tvlHistory } from "@/data/stats"
-import { ChainBadge, PageHeader, ScoreBar, StatTile, TokenIcon } from "@/components/shared"
+import { ChainBadge, PageHeader, ScoreBar, StatTile, TokenIcon, themed } from "@/components/shared"
 import { OraclePanel } from "@/components/OraclePanel"
 
 function BarChart({ data }: { data: { month: string; tvl: number }[] }) {
@@ -22,7 +22,7 @@ function BarChart({ data }: { data: { month: string; tvl: number }[] }) {
             <span className="text-[10px] font-bold">${d.tvl}M</span>
             <div
               className="w-full border-[3px] border-b-0 border-black shadow-[3px_0_0_0_var(--shadow)]"
-              style={{ height: `${(d.tvl / max) * 100}%`, backgroundColor: i === data.length - 1 ? "#F97316" : "#FACC15" }}
+              style={{ height: `${(d.tvl / max) * 100}%`, backgroundColor: i === data.length - 1 ? "#F97316" : "var(--yellow)" }}
             />
             <span className="-mb-6 text-[11px] font-bold uppercase">{d.month}</span>
           </div>
@@ -96,14 +96,14 @@ export default function Stats() {
             <CardContent className="space-y-3">
               <div className="flex h-8 w-full overflow-hidden rounded-sm border-[3px] border-black">
                 {chainBreakdown.map((c) => (
-                  <div key={c.chain} className="flex h-full items-center justify-center border-r-[3px] border-black text-[11px] font-bold last:border-r-0" style={{ width: `${c.share}%`, backgroundColor: c.color }}>
+                  <div key={c.chain} className="flex h-full items-center justify-center border-r-[3px] border-black text-[11px] font-bold last:border-r-0" style={{ width: `${c.share}%`, backgroundColor: themed(c.color) }}>
                     {c.share.toFixed(0)}%
                   </div>
                 ))}
               </div>
               {chainBreakdown.map((c) => (
                 <div key={c.chain} className="flex items-center justify-between text-sm font-semibold">
-                  <span className="flex items-center gap-2"><span className="size-3.5 border-2 border-black" style={{ backgroundColor: c.color }} />{c.chain === "Robinhood" ? "Robinhood Chain" : c.chain}</span>
+                  <span className="flex items-center gap-2"><span className="size-3.5 border-2 border-black" style={{ backgroundColor: themed(c.color) }} />{c.chain === "Robinhood" ? "Robinhood Chain" : c.chain}</span>
                   <span className="tabular-nums">{compact(c.collateralUsd, "$")}</span>
                 </div>
               ))}

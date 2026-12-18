@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useEffect, useMemo, useState } from "react"
+import { Link, useSearchParams } from "react-router-dom"
 import { AlertTriangle, ArrowDown, ArrowRightLeft, Check, Info, Loader2, ShieldAlert, Wallet } from "lucide-react"
 
 import { cn, compact, price as fmtPrice, usd } from "@/lib/utils"
@@ -20,6 +20,7 @@ import { useWallet } from "@/lib/wallet/WalletContext"
 import { CHAINS, chainFromApp } from "@/lib/wallet/chains"
 import { shortAddress } from "@/lib/wallet/encoding"
 import type { ChainId } from "@/lib/wallet/types"
+import { GAS_PER_TX, LedgerError, openPosition, tokenBalance, useLedger } from "@/lib/wallet/ledger"
 
 const walletBalances: Record<string, number> = {
   WIF: 61_500, BONK: 2_400_000_000, DEGEN: 5_100_000, HOODCAT: 240_000, POPCAT: 22_000, BRETT: 180_000,
@@ -27,15 +28,38 @@ const walletBalances: Record<string, number> = {
 
 export default function Borrow() {
   const [params] = useSearchParams()
+  const wallet = useWallet()
+  useLedger() // re-render when simulated balances change
   const eligible = markets.filter((m) => m.ltv > 0)
   const initial = eligible.find((m) => m.symbol === params.get("asset")) ?? eligible[1]
+
+  /** Wallet balance of a collateral token: the simulated ledger in test mode, demo numbers otherwise. */
+  const balanceOf = (sym: string) => {
+    const mk = eligible.find((x) => x.symbol === sym)!
+    const conn = wallet.connections[chainFromApp(mk.chain).id]
+    if (conn?.simulated) return tokenBalance(conn.chain, conn.address, sym)
+    return walletBalances[sym] ?? Math.round(50_000 / mk.price)
+  }
+
   const [symbol, setSymbol] = useState(initial.symbol)
-  const [amount, setAmount] = useState(40_000)
+  const [amount, setAmount] = useState(() => {
+    const conn = wallet.connections[chainFromApp(initial.chain).id]
+    return conn?.simulated ? Math.floor(balanceOf(initial.symbol) * 0.65) : 40_000
+  })
   const [borrowPct, setBorrowPct] = useState(60)
   const [autoRepay, setAutoRepay] = useState(false)
 
   const m = eligible.find((x) => x.symbol === symbol) ?? eligible[0]
-  const balance = walletBalances[symbol] ?? Math.round(50_000 / m.price)
+  const balance = balanceOf(symbol)
+  const overBalance = amount > balance + 1e-9
+
+  // When a simulated wallet (re)connects on the collateral chain, start from 65% of its real balance.
+  const collateralConn = wallet.connections[chainFromApp(m.chain).id]
+  const simKey = collateralConn?.simulated ? `${collateralConn.chain}:${collateralConn.address}` : ""
+  useEffect(() => {
+    if (simKey) setAmount(Math.floor(balanceOf(symbol) * 0.65))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [simKey])
 
   const calc = useMemo(() => {
     const collateralUsd = amount * m.price
@@ -50,13 +74,13 @@ export default function Borrow() {
 
   const hf = Number.isFinite(calc.health) ? calc.health : 99
 
-  const wallet = useWallet()
   const collateralChain = chainFromApp(m.chain).id
   const required: ChainId[] = collateralChain === "robinhood" ? ["robinhood"] : [collateralChain, "robinhood"]
   const missingChain = required.find((c) => !wallet.connections[c])
   const wrongChain = required.find((c) => wallet.isWrongNetwork(c))
   const [confirmOpen, setConfirmOpen] = useState(false)
-  const [signState, setSignState] = useState<{ loading?: boolean; error?: string; signature?: string }>({})
+  const [signState, setSignState] = useState<{ loading?: boolean; error?: string; signature?: string; settled?: { id: string; tx: string } }>({})
+  const simulated = required.every((c) => wallet.connections[c]?.simulated)
 
   const signAndConfirm = async () => {
     setSignState({ loading: true })
@@ -65,9 +89,19 @@ export default function Borrow() {
         collateralChain,
         `MemeLend position intent\nDeposit: ${amount} ${m.symbol} on ${m.chain}\nBorrow: ${calc.borrow.toFixed(2)} USDC to ${wallet.connections.robinhood?.address}\nNonce: ${Date.now()}`
       )
-      setSignState({ signature })
+      if (!simulated) return setSignState({ signature })
+      // Test mode: settle on the simulated ledger (lock collateral, pay gas, receive USDC).
+      const res = openPosition({
+        owner: wallet.connections.robinhood!.address,
+        collateralChain,
+        collateralAddress: wallet.connections[collateralChain]!.address,
+        symbol: m.symbol,
+        amount,
+        borrow: Math.floor(calc.borrow * 100) / 100,
+      })
+      setSignState({ signature, settled: { id: res.position.id, tx: res.tx } })
     } catch (e) {
-      setSignState({ error: (e as Error).message })
+      setSignState({ error: e instanceof LedgerError ? `Simulated transaction failed: ${e.message}` : (e as Error).message })
     }
   }
   const tone = healthTone(hf)
@@ -91,7 +125,7 @@ export default function Borrow() {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label>Collateral asset</Label>
-                <Select value={symbol} onValueChange={(v) => { setSymbol(v); setAmount(Math.round((walletBalances[v] ?? 50_000 / (eligible.find((x) => x.symbol === v)?.price ?? 1)) * 0.65)) }}>
+                <Select value={symbol} onValueChange={(v) => { setSymbol(v); setAmount(Math.floor(balanceOf(v) * 0.65)) }}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
@@ -125,11 +159,22 @@ export default function Borrow() {
                     <span className="font-bold">{m.symbol}</span>
                   </div>
                 </div>
+                {(overBalance || (balance === 0 && wallet.connections[collateralChain]?.simulated)) && (
+                  <div className={cn("mt-2 rounded-sm border-2 border-black px-2 py-1 text-xs font-bold", overBalance ? "bg-red text-white" : "bg-yellow")}>
+                    {overBalance ? `Exceeds your wallet balance of ${balance.toLocaleString()} ${m.symbol}` : `You don't hold any ${m.symbol} yet`}
+                    {wallet.connections[collateralChain]?.simulated && (
+                      <>
+                        {" · "}
+                        <Link to="/markets" className="underline underline-offset-2">Buy {m.symbol} on Markets</Link>
+                      </>
+                    )}
+                  </div>
+                )}
                 <div className="mt-2 flex items-center justify-between text-sm font-semibold">
                   <span>≈ {usd(calc.collateralUsd)}</span>
                   <div className="flex gap-1.5">
                     {[25, 50, 75, 100].map((p) => (
-                      <Button key={p} size="sm" variant="outline" onClick={() => setAmount(Math.round(balance * (p / 100)))}>
+                      <Button key={p} size="sm" variant="outline" onClick={() => setAmount(p === 100 ? balance : Math.floor(balance * (p / 100)))}>
                         {p === 100 ? "Max" : `${p}%`}
                       </Button>
                     ))}
@@ -253,7 +298,7 @@ export default function Borrow() {
               <Dialog open={confirmOpen} onOpenChange={(o) => { setConfirmOpen(o); if (!o) setSignState({}) }}>
                 {!missingChain && !wrongChain && (
                 <DialogTrigger asChild>
-                  <Button size="lg" className="mt-3 w-full" disabled={calc.collateralUsd === 0}>
+                  <Button size="lg" className="mt-3 w-full" disabled={calc.collateralUsd === 0 || overBalance}>
                     Review deposit & borrow
                   </Button>
                 </DialogTrigger>
@@ -262,7 +307,9 @@ export default function Borrow() {
                   <DialogHeader>
                     <DialogTitle>Confirm position</DialogTitle>
                     <DialogDescription>
-                      You sign the position intent with your {m.chain} wallet. No transaction is broadcast in this prototype.
+                      {simulated
+                        ? `Test mode: signing settles on the simulated ledger. Your ${m.symbol} is locked, gas is paid in ${required.map((c) => CHAINS[c].nativeCurrency.symbol).filter((v, i, a) => a.indexOf(v) === i).join(" + ")}, and USDC lands in your Robinhood Chain wallet.`
+                        : `You sign the position intent with your ${m.chain} wallet. No contracts are deployed yet, so nothing is broadcast. Use test mode to simulate settlement.`}
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-2 rounded-md border-[3px] border-black bg-white p-4 text-sm font-semibold">
@@ -293,13 +340,30 @@ export default function Borrow() {
                     ))}
                   </div>
                   {signState.error && <div className="rounded-md border-[3px] border-black bg-red p-2 text-xs font-bold text-white">{signState.error}</div>}
-                  {signState.signature && (
+                  {simulated && !signState.settled && (
+                    <div className="text-xs font-semibold text-muted-foreground">
+                      Est. gas: {required.map((c) => `${GAS_PER_TX[c]} ${CHAINS[c].nativeCurrency.symbol} on ${CHAINS[c].label}`).join(" · ")}
+                    </div>
+                  )}
+                  {signState.signature && !signState.settled && (
                     <div className="rounded-md border-[3px] border-black bg-lime p-2 text-xs font-bold">
                       Signed ✓ <span className="break-all font-mono font-normal">{signState.signature.slice(0, 42)}…</span>
                     </div>
                   )}
+                  {signState.settled && (
+                    <div className="space-y-1 rounded-md border-[3px] border-black bg-lime p-3 text-xs font-bold">
+                      <div className="text-sm">Position {signState.settled.id} opened ✓</div>
+                      <div>{usd(Math.floor(calc.borrow * 100) / 100)} USDC sent to {shortAddress(wallet.connections.robinhood?.address ?? "")}</div>
+                      <div className="break-all font-mono font-normal">tx {signState.settled.tx.slice(0, 26)}…</div>
+                    </div>
+                  )}
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setConfirmOpen(false)}>{signState.signature ? "Close" : "Cancel"}</Button>
+                    {signState.settled && (
+                      <Button variant="lime" asChild>
+                        <Link to="/dashboard">View on dashboard</Link>
+                      </Button>
+                    )}
                     {!signState.signature && (
                       <Button variant="lime" onClick={signAndConfirm} disabled={signState.loading}>
                         {signState.loading ? <Loader2 className="animate-spin" strokeWidth={3} /> : <Check strokeWidth={3} />} Sign & confirm

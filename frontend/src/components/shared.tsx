@@ -69,7 +69,7 @@ export function TokenIcon({ symbol, color, size = "md" }: { symbol: string; colo
   return (
     <div
       className={cn("flex shrink-0 items-center justify-center rounded-sm border-[3px] border-black font-display uppercase text-black", s)}
-      style={{ backgroundColor: color }}
+      style={{ backgroundColor: themed(color) }}
     >
       {symbol.slice(0, 3)}
     </div>
@@ -93,9 +93,14 @@ export function ScoreBar({ score }: { score: number }) {
   )
 }
 
+/** Map the brand yellow in data colours to the theme's yellow (softer gold in dark mode). */
+export function themed(color: string) {
+  return color.toUpperCase() === "#FACC15" ? "var(--yellow)" : color
+}
+
 export function healthTone(h: number) {
   if (h < 1.05) return { color: "#EF4444", label: "Critical", variant: "destructive" as const }
   if (h < 1.3) return { color: "#F97316", label: "At risk", variant: "orange" as const }
-  if (h < 1.8) return { color: "#FACC15", label: "Moderate", variant: "default" as const }
+  if (h < 1.8) return { color: "var(--yellow)", label: "Moderate", variant: "default" as const }
   return { color: "#84CC16", label: "Healthy", variant: "lime" as const }
 }

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { AlertTriangle, ExternalLink, FlaskConical, Loader2, LogOut, PenLine, RefreshCw } from "lucide-react"
+import { AlertTriangle, Coins, ExternalLink, FlaskConical, Loader2, LogOut, PenLine, RefreshCw } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
@@ -13,12 +13,21 @@ import { CHAINS, CHAIN_ORDER, evmChainName, explorerAddressUrl } from "@/lib/wal
 import { shortAddress } from "@/lib/wallet/encoding"
 import { SCENARIOS } from "@/lib/wallet/simulated"
 import { useWallet } from "@/lib/wallet/WalletContext"
-import { CopyButton, WalletIcon, chainDot, useNativeBalance } from "./WalletBits"
+import { CopyButton, chainDot, useNativeBalance } from "./WalletBits"
+import { FundingForm, fundingUsd } from "./FundingForm"
+import { defaultFunding, fund, getAccount, tokenPrice, useLedger, type Funding } from "@/lib/wallet/ledger"
+import { usd } from "@/lib/utils"
 
 export function ConnectWalletDialog() {
   const w = useWallet()
   const chain = w.dialog.chain
   const setChain = (c: ChainId) => w.openConnect(c)
+  // Starting balances picked before connecting a simulated wallet, per chain.
+  const [funding, setFunding] = useState<Record<ChainId, Funding>>(() => ({
+    robinhood: defaultFunding("robinhood"),
+    solana: defaultFunding("solana"),
+    base: defaultFunding("base"),
+  }))
 
   return (
     <Dialog open={w.dialog.open} onOpenChange={w.setDialogOpen}>
@@ -58,7 +67,7 @@ export function ConnectWalletDialog() {
           })}
         </div>
 
-        <ChainPanel chain={chain} />
+        <ChainPanel chain={chain} funding={funding[chain]} setFunding={(f) => setFunding((prev) => ({ ...prev, [chain]: f }))} />
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-black pt-4">
           <label className="flex items-center gap-2 text-sm font-bold uppercase">
@@ -101,7 +110,7 @@ export function TestModeBanner({ className }: { className?: string }) {
   )
 }
 
-function ChainPanel({ chain }: { chain: ChainId }) {
+function ChainPanel({ chain, funding, setFunding }: { chain: ChainId; funding: Funding; setFunding(f: Funding): void }) {
   const w = useWallet()
   const conn = w.connections[chain]
   const st = w.status[chain]
@@ -123,7 +132,12 @@ function ChainPanel({ chain }: { chain: ChainId }) {
 
       {(!conn || showOthers) && (
         <div className="space-y-3">
-          {sims.length > 0 && <WalletGroup title="Simulated (test mode)" chain={chain} wallets={sims} />}
+          {sims.length > 0 && (
+            <>
+              <FundingForm chain={chain} value={funding} onChange={setFunding} />
+              <WalletGroup title="Simulated (test mode) · connects with the balance above" chain={chain} wallets={sims} funding={funding} />
+            </>
+          )}
           <WalletGroup
             title={`Detected ${CHAINS[chain].family === "evm" ? "EVM" : "Solana"} wallets`}
             chain={chain}
@@ -142,7 +156,7 @@ function ChainPanel({ chain }: { chain: ChainId }) {
   )
 }
 
-function WalletGroup({ title, chain, wallets, empty }: { title: string; chain: ChainId; wallets: WalletAdapter[]; empty?: string }) {
+function WalletGroup({ title, chain, wallets, empty, funding }: { title: string; chain: ChainId; wallets: WalletAdapter[]; empty?: string; funding?: Funding }) {
   const w = useWallet()
   const st = w.status[chain]
   const busy = !!st?.connecting
@@ -163,7 +177,6 @@ function WalletGroup({ title, chain, wallets, empty }: { title: string; chain: C
                 rel="noreferrer"
                 className="flex items-center gap-2.5 rounded-md border-[3px] border-black/40 bg-white px-3 py-2 text-sm font-bold opacity-80 hover:border-black hover:opacity-100"
               >
-                <WalletIcon wallet={a} />
                 <span className="flex-1">{a.name}</span>
                 <ExternalLink className="size-4" strokeWidth={3} />
               </a>
@@ -173,13 +186,12 @@ function WalletGroup({ title, chain, wallets, empty }: { title: string; chain: C
               key={a.id}
               type="button"
               disabled={busy || active}
-              onClick={() => w.connect(chain, a.id).catch(() => {})}
+              onClick={() => w.connect(chain, a.id, a.simulated ? { funding } : undefined).catch(() => {})}
               className={cn(
                 "flex items-center gap-2.5 rounded-md border-[3px] border-black bg-white px-3 py-2 text-left text-sm font-bold shadow-[3px_3px_0_0_var(--shadow)] transition-all hover:-translate-y-px hover:bg-yellow disabled:opacity-60",
                 active && "bg-lime"
               )}
             >
-              <WalletIcon wallet={a} />
               <span className="flex-1 truncate">{a.name}</span>
               {a.simulated && <Badge variant="orange" className="text-[9px]">Sim</Badge>}
               {connecting && <Loader2 className="size-4 animate-spin" strokeWidth={3} />}
@@ -212,7 +224,6 @@ function ConnectedCard({ chain }: { chain: ChainId }) {
   return (
     <div className="space-y-3 rounded-md border-[3px] border-black bg-white p-3 shadow-[4px_4px_0_0_var(--shadow)]">
       <div className="flex items-center gap-3">
-        <WalletIcon wallet={{ name: conn.walletName, icon: conn.walletIcon }} className="size-10" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 text-sm font-bold">
             {conn.walletName}
@@ -249,6 +260,8 @@ function ConnectedCard({ chain }: { chain: ChainId }) {
         </div>
       </div>
 
+      {conn.simulated && <SimHoldings chain={chain} address={conn.address} />}
+
       {wrong && (
         <Button variant="destructive" className="w-full" disabled={w.status[chain]?.switching} onClick={() => w.switchNetwork(chain).catch(() => {})}>
           {w.status[chain]?.switching ? <Loader2 className="animate-spin" strokeWidth={3} /> : <RefreshCw strokeWidth={3} />}
@@ -263,6 +276,59 @@ function ConnectedCard({ chain }: { chain: ChainId }) {
         </Button>
         {sig.value && <div className="break-all rounded-sm border-2 border-black bg-lime/40 p-1.5 font-mono text-[10px]">{sig.value}</div>}
         {sig.error && <div className="text-xs font-bold text-red">{sig.error}</div>}
+      </div>
+    </div>
+  )
+}
+
+/** Token balances of a simulated account, with an editor to top up / reset them. */
+function SimHoldings({ chain, address }: { chain: ChainId; address: string }) {
+  useLedger() // re-render on ledger changes
+  const acct = getAccount(chain, address)
+  const [editing, setEditing] = useState<Funding | null>(null)
+  const held = Object.entries(acct?.tokens ?? {}).filter(([, v]) => v > 0)
+  const native = CHAINS[chain].nativeCurrency.symbol
+
+  if (editing)
+    return (
+      <div className="space-y-2">
+        <FundingForm chain={chain} value={editing} onChange={setEditing} />
+        <div className="flex justify-end gap-2">
+          <Button size="sm" variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
+          <Button
+            size="sm"
+            variant="lime"
+            onClick={() => {
+              fund(chain, address, editing)
+              setEditing(null)
+            }}
+          >
+            <Coins strokeWidth={3} /> Set balances ({usd(fundingUsd(editing), 0)})
+          </Button>
+        </div>
+      </div>
+    )
+
+  return (
+    <div className="rounded-sm border-2 border-black bg-secondary p-2">
+      <div className="mb-1 flex items-center justify-between text-[9px] font-bold uppercase text-muted-foreground">
+        <span>Simulated holdings</span>
+        <button
+          type="button"
+          className="underline underline-offset-2 hover:text-foreground"
+          onClick={() => setEditing({ native: acct?.native ?? 0, tokens: { ...(acct?.tokens ?? {}) } })}
+        >
+          Edit balances
+        </button>
+      </div>
+      <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+        <span className="rounded-sm border-2 border-black bg-white px-1.5">⛽ {+(acct?.native ?? 0).toFixed(6)} {native}</span>
+        {held.length === 0 && <span className="text-muted-foreground">No tokens</span>}
+        {held.map(([sym, v]) => (
+          <span key={sym} className="rounded-sm border-2 border-black bg-white px-1.5 tabular-nums" title={usd(v * tokenPrice(sym))}>
+            {v.toLocaleString(undefined, { maximumFractionDigits: 4 })} {sym}
+          </span>
+        ))}
       </div>
     </div>
   )

@@ -24,7 +24,7 @@ export function HealthGauge({ value, size = 220, className }: { value: number; s
       <svg viewBox="0 0 220 130" width={size} height={(size * 130) / 220}>
         <path d={arc(0, 1)} stroke="#EF4444" strokeWidth="22" fill="none" />
         <path d={arc(1, 1.5)} stroke="#F97316" strokeWidth="22" fill="none" />
-        <path d={arc(1.5, 2)} stroke="#FACC15" strokeWidth="22" fill="none" />
+        <path d={arc(1.5, 2)} style={{ stroke: "var(--yellow)" }} strokeWidth="22" fill="none" />
         <path d={arc(2, 3)} stroke="#84CC16" strokeWidth="22" fill="none" />
         <path d={arc(0, 3)} stroke="currentColor" strokeWidth="3" fill="none" transform="translate(0 -12.5) scale(1)" opacity="0" />
         {/* outlines */}

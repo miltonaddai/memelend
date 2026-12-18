@@ -57,7 +57,12 @@ silently restored on reload. The Borrow flow requires a wallet on the collateral
 
 **Test mode** (toggle in the connect dialog or on `/wallet-test`) adds simulated wallets (MetaMask, Coinbase,
 Rabby, Robinhood Wallet, Phantom, Solflare, Backpack) that need no extension, plus scripted scenarios: happy path,
-user rejects, wrong network, slow wallet, rejects signature, locked. **`/wallet-test`** runs a diagnostic on one
+user rejects, wrong network, slow wallet, rejects signature, locked. Simulated wallets really connect: before connecting you pick a
+**starting balance**: gas money in ETH on Robinhood/Base or SOL on Solana (default 0.5 ETH / 5 SOL) plus USDC (default
+10,000). Memecoins aren't funded: **buy them on Markets** (Buy on any row; pay with USDC or ETH/SOL, 0.3% swap fee
+plus gas), or sell them back. Borrow, repay, add collateral, borrow more and withdraw then settle on a local simulated ledger
+(`frontend/src/lib/wallet/ledger.ts`, kept in `localStorage`). Balances are checked, gas is burned per transaction,
+LTV limits are enforced, and the Dashboard and sidebar show that wallet's live positions, balances and activity. **`/wallet-test`** runs a diagnostic on one
 wallet for one chain: detect → connect → network check/switch → balance → sign → verify (real Ed25519 check on
 Solana) → events → disconnect, with a log.
 
@@ -80,9 +85,24 @@ surfaces, and hard shadows use `var(--shadow)`. Solid accent tiles (`bg-yellow`,
 `bg-black`) keep the light palette inside them, so use `var(--shadow)` / `border-black` / `bg-white` rather than literal
 hex colours and both themes work automatically.
 
+## Tests
+
+```bash
+npm test                         # all tests (Vitest)
+npm run test:watch -w frontend   # watch mode
+```
+
+| File | Covers |
+| --- | --- |
+| `frontend/src/lib/wallet/encoding.test.ts` | base58, unit formatting, chain configs |
+| `frontend/src/lib/wallet/simulated.test.ts` | simulated wallets: every test-mode scenario, Ed25519 signatures, gas funding |
+| `frontend/src/lib/wallet/ledger.test.ts` | ledger rules: funding, buy/sell, LTV limits, repay caps, gas, atomic failures |
+| `frontend/src/components/wallet/wallet-ui.test.tsx` | starting-balance form, connect dialog, Buy/Sell dialog (jsdom) |
+| `frontend/src/pages/pages.test.tsx` | Borrow and Dashboard flows with simulated wallets, theme toggle (jsdom) |
+
 ## Contributing
 
-Issues and pull requests are welcome. Run `npm run build` (typecheck + build) and `npm run lint -w frontend` before opening a PR.
+Issues and pull requests are welcome. Run `npm run build` (typecheck + build), `npm test` and `npm run lint -w frontend` before opening a PR.
 
 ## License
 

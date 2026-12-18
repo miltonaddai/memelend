@@ -41,6 +41,8 @@
   /* Hard-shadow and accent-edge colours */
   --shadow: #000;
   --edge: #000;
+  /* Background of solid "ink" (bg-black) surfaces */
+  --ink-surface: #000;
   color-scheme: light;
 }
 
@@ -67,6 +69,10 @@
   --color-white: #1e1d1a;
   --shadow: #f2eddc;
   --edge: #f2eddc;
+  /* Dark-mode accents: a softer gold instead of neon yellow, graphite instead of pure black */
+  --yellow: #e5b82a;
+  --primary: #e5b82a;
+  --ink-surface: #2b2924;
   color-scheme: dark;
 }
 
@@ -164,6 +170,10 @@
   .dark :is(.bg-yellow, .bg-lime, .bg-orange, .bg-red, .bg-black)[class*="border-black"] {
     border-color: var(--edge) !important;
   }
+  /* Ink surfaces get their own shade in dark mode (white text on them is unchanged). */
+  .dark .bg-black {
+    --color-black: var(--ink-surface);
+  }
   .dark :is(.bg-yellow, .bg-lime, .bg-orange, .bg-red, .bg-black) * {
     --shadow: #000;
     --edge: #000;
@@ -198,7 +208,7 @@
 }
 
 @utility bg-stripes {
-  background-image: repeating-linear-gradient(45deg, var(--color-black) 0 8px, #facc15 8px 16px);
+  background-image: repeating-linear-gradient(45deg, var(--color-black) 0 8px, var(--yellow) 8px 16px);
 }
 
 @keyframes ticker {
@@ -218,7 +228,7 @@
 }
 
 @keyframes flash {
-  0% { background-color: #facc15; }
+  0% { background-color: var(--yellow); }
   100% { background-color: transparent; }
 }
 @utility animate-flash {

@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { PageHeader } from "@/components/shared"
 import { TestModeBanner } from "@/components/wallet/ConnectWalletDialog"
-import { WalletIcon, chainDot } from "@/components/wallet/WalletBits"
+import { chainDot } from "@/components/wallet/WalletBits"
 import type { ChainId, WalletAdapter } from "@/lib/wallet/types"
 import { CHAINS, CHAIN_ORDER, evmChainName } from "@/lib/wallet/chains"
 import { base58Decode, formatUnits, shortAddress } from "@/lib/wallet/encoding"
@@ -303,7 +303,6 @@ export default function WalletTest() {
                               !a.detected && "opacity-60"
                             )}
                           >
-                            <WalletIcon wallet={a} className="size-6" />
                             <span className="flex-1 truncate">{a.name}</span>
                             {a.simulated && <Badge variant="orange" className="text-[9px]">Sim</Badge>}
                             {!a.detected && <Badge variant="outline" className="text-[9px]">Missing</Badge>}
@@ -338,7 +337,6 @@ export default function WalletTest() {
         <div className="flex flex-col gap-5">
           <Card className="bg-yellow">
             <CardContent className="flex flex-wrap items-center gap-4">
-              {wallet ? <WalletIcon wallet={wallet} className="size-12" /> : null}
               <div className="min-w-0 flex-1">
                 <div className="font-display text-2xl uppercase">{wallet?.name ?? "No wallet selected"}</div>
                 <div className="text-xs font-bold">

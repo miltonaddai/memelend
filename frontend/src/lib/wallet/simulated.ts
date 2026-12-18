@@ -1,6 +1,7 @@
 import type { ChainConfig, ChainFamily, TestScenario, WalletAdapter, WalletChangeEvent } from "./types"
 import { WalletError } from "./evm"
 import { base58Encode, seededBytes, toHex } from "./encoding"
+import { ensureAccount, getAccount, DEFAULT_GAS } from "./ledger"
 
 export const SCENARIOS: { id: TestScenario; label: string; description: string }[] = [
   { id: "success", label: "Happy path", description: "Wallet approves every request." },
@@ -11,22 +12,17 @@ export const SCENARIOS: { id: TestScenario; label: string; description: string }
   { id: "locked", label: "Locked wallet", description: "Wallet is locked and returns a pending-request error." },
 ]
 
-const SIM_WALLETS: { key: string; name: string; family: ChainFamily; color: string }[] = [
-  { key: "metamask", name: "MetaMask", family: "evm", color: "#F97316" },
-  { key: "coinbase", name: "Coinbase Wallet", family: "evm", color: "#3B82F6" },
-  { key: "rabby", name: "Rabby", family: "evm", color: "#84CC16" },
-  { key: "robinhood", name: "Robinhood Wallet", family: "evm", color: "#CCFF00" },
-  { key: "phantom", name: "Phantom", family: "solana", color: "#FACC15" },
-  { key: "solflare", name: "Solflare", family: "solana", color: "#F97316" },
-  { key: "backpack", name: "Backpack", family: "solana", color: "#EF4444" },
+const SIM_WALLETS: { key: string; name: string; family: ChainFamily }[] = [
+  { key: "metamask", name: "MetaMask", family: "evm" },
+  { key: "coinbase", name: "Coinbase Wallet", family: "evm" },
+  { key: "rabby", name: "Rabby", family: "evm" },
+  { key: "robinhood", name: "Robinhood Wallet", family: "evm" },
+  { key: "phantom", name: "Phantom", family: "solana" },
+  { key: "solflare", name: "Solflare", family: "solana" },
+  { key: "backpack", name: "Backpack", family: "solana" },
 ]
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-
-function letterIcon(letter: string, color: string) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="${color}"/><text x="16" y="22" font-family="Arial Black,Arial" font-weight="900" font-size="16" text-anchor="middle" fill="#000">${letter}</text></svg>`
-  return `data:image/svg+xml;base64,${btoa(svg)}`
-}
 
 /** PKCS#8 wrapper for a raw 32-byte Ed25519 seed. */
 const ED25519_PKCS8_PREFIX = new Uint8Array([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20])
@@ -69,7 +65,6 @@ function createSimAdapter(def: (typeof SIM_WALLETS)[number], getScenario: () => 
   return {
     id: `sim:${def.key}`,
     name: `${def.name}`,
-    icon: letterIcon(def.name[0], def.color),
     family: def.family,
     simulated: true,
     detected: true,
@@ -80,7 +75,10 @@ function createSimAdapter(def: (typeof SIM_WALLETS)[number], getScenario: () => 
       if (scenario === "reject") throw new WalletError("User rejected the request.", 4001)
       if (scenario === "locked") throw new WalletError(`${def.name} is locked. Unlock it and try again.`, -32002)
       if (def.family === "evm") evmChainId = scenario === "wrong-network" ? 1 : (chain.chainId ?? 1)
-      return { address: await addressFor(), evmChainId: def.family === "evm" ? evmChainId : undefined }
+      const address = await addressFor()
+      // Every simulated account starts with gas money on the chain it connects to.
+      ensureAccount(chain.id, address)
+      return { address, evmChainId: def.family === "evm" ? evmChainId : undefined }
     },
 
     async disconnect() {
@@ -117,10 +115,10 @@ function createSimAdapter(def: (typeof SIM_WALLETS)[number], getScenario: () => 
     },
 
     async getBalance(address, chain) {
-      await sleep(200)
-      const seed = seededBytes(address + chain.id, 2)
-      const whole = BigInt(1 + ((seed[0] << 8) | seed[1]) % 40)
-      return whole * 10n ** BigInt(chain.nativeCurrency.decimals) + 10n ** BigInt(chain.nativeCurrency.decimals - 1) * 3n
+      await sleep(120)
+      const native = getAccount(chain.id, address)?.native ?? DEFAULT_GAS[chain.id]
+      // whole units -> base units (keep 9 decimals of precision, then scale)
+      return BigInt(Math.round(native * 1e9)) * 10n ** BigInt(chain.nativeCurrency.decimals - 9)
     },
 
     onChange(cb) {

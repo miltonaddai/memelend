@@ -2,20 +2,11 @@ import { useEffect, useState } from "react"
 import { Check, Copy } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import type { ChainId, WalletAdapter } from "@/lib/wallet/types"
+import type { ChainId } from "@/lib/wallet/types"
 import { CHAINS } from "@/lib/wallet/chains"
 import { formatUnits } from "@/lib/wallet/encoding"
 import { useWallet } from "@/lib/wallet/WalletContext"
-
-export function WalletIcon({ wallet, className }: { wallet: Pick<WalletAdapter, "name" | "icon">; className?: string }) {
-  return wallet.icon ? (
-    <img src={wallet.icon} alt="" className={cn("size-7 shrink-0 rounded-sm border-2 border-black bg-white object-contain", className)} />
-  ) : (
-    <div className={cn("flex size-7 shrink-0 items-center justify-center rounded-sm border-2 border-black bg-secondary font-display text-xs", className)}>
-      {wallet.name[0]}
-    </div>
-  )
-}
+import { useLedger } from "@/lib/wallet/ledger"
 
 export const chainDot: Record<ChainId, string> = { robinhood: "bg-lime", solana: "bg-orange", base: "bg-yellow" }
 
@@ -41,6 +32,8 @@ export function CopyButton({ value, className }: { value: string; className?: st
 export function useNativeBalance(chain: ChainId) {
   const { connections, getBalance } = useWallet()
   const conn = connections[chain]
+  const ledger = useLedger()
+  const ledgerDep = conn?.simulated ? ledger : null
   const [state, setState] = useState<{ value?: string; error?: string; loading: boolean }>({ loading: false })
   const [nonce, setNonce] = useState(0)
 
@@ -55,7 +48,7 @@ export function useNativeBalance(chain: ChainId) {
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chain, conn?.address, conn?.walletId, nonce])
+  }, [chain, conn?.address, conn?.walletId, nonce, ledgerDep])
 
   return { ...state, refresh: () => setNonce((n) => n + 1) }
 }
